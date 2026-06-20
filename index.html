@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EPOCHE DIGITALI - Storia del Computer</title>
+    <style>
+        :root {
+            --bg-dark: #0a0c10;
+            --panel-bg: rgba(13, 17, 23, 0.85);
+            --border-color: rgba(56, 139, 253, 0.4);
+            --accent-blue: #58a6ff;
+            --text-light: #f0f6fc;
+            --text-dim: #8b949e;
+            --pill-bg: rgba(56, 139, 253, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        h1.main-title {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-top: 10px;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        /* --- TIMELINE SUPERIORE DI NAVIGAZIONE --- */
+        .top-timeline {
+            width: 90%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            margin: 30px 0;
+            padding: 0 20px;
+        }
+
+        .timeline-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+
+        .timeline-progress {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            height: 2px;
+            background: var(--accent-blue);
+            z-index: 2;
+            transform: translateY(-50%);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .t-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #21262d;
+            border: 2px solid #30363d;
+            z-index: 3;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .t-dot.active {
+            background: var(--accent-blue);
+            border-color: #ffffff;
+            box-shadow: 0 0 15px var(--accent-blue);
+            transform: scale(1.3);
+        }
+
+        .t-dot-label {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            white-space: nowrap;
+            font-weight: 600;
+        }
+
+        .t-dot.active .t-dot-label {
+            color: var(--accent-blue);
+        }
+
+        /* --- DASHBOARD PRINCIPALE LAYOUT --- */
+        .dashboard-container {
+            display: flex;
+            width: 95%;
+            max-width: 1200px;
+            gap: 20px;
+            flex-grow: 1;
+            margin-bottom: 20px;
+        }
+
+        /* Barra laterale sinistra elementi dinamici */
+        .sidebar-left {
+            width: 220px;
+            background: var(--panel-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .sidebar-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+            align-self: flex-start;
+        }
+
+        .sidebar-preview-box {
+            width: 100%;
+            height: 180px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .sidebar-pill {
+            width: 100%;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Pannello Centrale Principale */
+        .center-panel {
+            flex: 1;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 0 30px rgba(56, 139, 253, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+
+        .center-panel.loading {
+            opacity: 0.3;
+            transform: scale(0.99);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .era-title-group h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .era-title-group h3 {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: var(--accent-blue);
+            margin-top: 4px;
+        }
+
+        .period-badge {
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: var(--pill-bg);
+            color: var(--accent-blue);
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 1px solid rgba(56, 139, 253, 0.3);
+        }
+
+        /* Griglia dei contenuti multimediali interni */
+        .content-media-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .media-showcase {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .media-card {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.08);
+            height: 140px;
+        }
+
+        .media-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Parole Chiave / Tag Bubbles */
+        .keywords-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .keyword-bubble {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-light);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
+        }
+
+        .keyword-bubble:hover {
+            background: var(--pill-bg);
+            border-color: var(--accent-blue);
+        }
+
+        /* Box Target inferiore */
+        .target-box {
+            background: rgba(255,255,255,0.02);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 15px;
+            margin-top: auto;
+        }
+
+        .target-box-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--accent-blue);
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .target-box p {
+            font-size: 1rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        /* Pulsanti di navigazione inferiori */
+        .nav-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 20px;
+        }
+
+        .nav-btn {
+            background: #21262d;
+            color: var(--text-light);
+            border: 1px solid #30363d;
+            padding: 10px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #30363d;
+            border-color: #8b949e;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+        }
+
+        .nav-btn.btn-primary {
+            background: rgba(56, 139, 253, 0.2);
+            border-color: var(--accent-blue);
+            color: #ffffff;
+        }
+
+        .nav-btn.btn-primary:hover:not(:disabled) {
+            background: rgba(56, 139, 253, 0.3);
+            box-shadow: 0 0 10px rgba(56, 139, 253, 0.3);
+        }
+
+        /* Lista laterale destra dei capitoli permanenti */
+        .sidebar-right {
+            width: 260px;
+            background: var(--panel-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .chapter-row {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-dim);
+        }
+
+        .chapter-row span {
+            display: block;
+            font-weight: bold;
+            font-size: 0.75rem;
+            margin-bottom: 2px;
+        }
+
+        .chapter-row:hover {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-light);
+        }
+
+        .chapter-row.active {
+            background: rgba(56, 139, 253, 0.1);
+            border-color: rgba(56, 139, 253, 0.2);
+            color: #ffffff;
+        }
+
+        .chapter-row.active span {
+            color: var(--accent-blue);
+        }
+
+        @media (max-width: 992px) {
+            .sidebar-left, .sidebar-right { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1 class="main-title">Epoche Digitali</h1>
+
+    <!-- Barra temporale superiore -->
+    <div class="top-timeline">
+        <div class="timeline-line"></div>
+        <div class="timeline-progress" id="timelineProgress"></div>
+    </div>
+
+    <!-- Contenitore Dashboard -->
+    <div class="dashboard-container">
+        
+        <!-- Sidebar Sinistra (Dinamica) -->
+        <div class="sidebar-left">
+            <div class="sidebar-title">Elemento</div>
+            <div class="sidebar-preview-box">
+                <img id="sidebarImg" src="" alt="Anteprima">
+            </div>
+            <div class="sidebar-pill" id="sidebarLabel">Label</div>
+            <div class="sidebar-pill" id="sidebarSubLabel">SubLabel</div>
+        </div>
+
+        <!-- Pannello Centrale Monitor Principale -->
+        <div class="center-panel" id="centerPanel">
+            <div>
+                <div class="panel-header">
+                    <div class="era-title-group">
+                        <h2 id="eraTitle">Titolo Epoca</h2>
+                        <h3 id="eraSubtitle">Sottotitolo</h3>
+                    </div>
+                    <div class="period-badge" id="eraDateBadge">1800-1930</div>
+                </div>
+
+                <!-- Griglia interna: Immagini e Parole Chiave -->
+                <div class="content-media-grid">
+                    <div class="media-showcase" id="mediaShowcase">
+                        <!-- Immagini dinamiche caricate via JS -->
+                    </div>
+                    
+                    <div class="keywords-container" id="keywordsContainer">
+                        <!-- Bolle parole chiave caricate via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Box Target della macro motivazione ("Perché nasce") -->
+            <div class="target-box">
+                <div class="target-box-label">Perché Nasce / Bisogno Strategico</div>
+                <p id="eraTargetText">Descrizione del bisogno...</p>
+            </div>
+
+            <!-- Navigazione inferiore interna -->
+            <div class="nav-actions">
+                <button class="nav-btn" id="btnPrev" onclick="navigate(-1)">
+                    &larr; Indietro
+                </button>
+                <button class="nav-btn btn-primary" id="btnNext" onclick="navigate(1)">
+                    Avanti &rarr;
+                </button>
+            </div>
+        </div>
+
+        <!-- Sidebar Destra (Menu Capitoli Permanente) -->
+        <div class="sidebar-right" id="sidebarRightMenu">
+            <!-- Righe dei capitoli iniettate da JS -->
+        </div>
+
+    </div>
+
+    <script>
+        const dataset = [
+            {
+                date: "1800–1930",
+                title: "Origini del Pensiero",
+                subtitle: "Charles Babbage e Ada Lovelace",
+                sidebarImg: "https://images.unsplash.com/photo-1614741118887-7a4ee193a5fa?w=400&q=80",
+                sidebarLabel: "C. Babbage",
+                sidebarSubLabel: "A. Lovelace",
+                media: [
+                    "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&q=80",
+                    "https://images.unsplash.com/photo-1509228468518-180dd4864904?w=400&q=80"
+                ],
+                keywords: ["Prima macchina calcolatrice", "Analytical Engine", "Primo algoritmo della storia", "Logica matematica", "Automazione meccanica", "Schede perforate"],
+                target: "Bisogno assoluto di automatizzare calcoli compleas ed eliminare gli errori umani manuali in matematica, astronomia e ingegneria."
+            },
+            {
+                date: "1930–1945",
+                title: "Guerra e Calcolo",
+                subtitle: "Seconda Guerra Mondiale & Alan Turing",
+                sidebarImg: "https://images.unsplash.com/photo-1601597111158-2fceff292cdc?w=400&q=80",
+                sidebarLabel: "Alan Turing",
+                sidebarSubLabel: "Bletchley Park",
+                media: [
+                    "https://images.unsplash.com/photo-1563206767-5b18f218e8de?w=400&q=80",
+                    "https://images.unsplash.com/photo-1510511459019-5dda7724fd87?w=400&q=80"
+                ],
+                keywords: ["Macchina Enigma", "Crittografia strategica", "Macchina teorica di Turing", "Decifrazione messaggi", "Digitalizzazione moderna", "Logica computazionale"],
+                target: "Necessità militari urgenti: decifrare le comunicazioni nemiche criptate, calcolare tabelle balistiche e accelerare le operazioni belliche sul campo."
+            },
+            {
+                date: "1940–1950",
+                title: "I Primi Giganti",
+                subtitle: "I computer elettronici di prima generazione",
+                sidebarImg: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&q=80",
+                sidebarLabel: "ENIAC (1946)",
+                sidebarSubLabel: "Valvole Termoioniche",
+                media: [
+                    "https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&q=80",
+                    "https://images.unsplash.com/photo-1555664424-778a1e5e1b48?w=400&q=80"
+                ],
+                keywords: ["Primo computer general purpose", "Valvole termoioniche", "Dimensioni enormi", "Uso governativo", "Sostituzione calcolo manuale", "Circuiti elettronici"],
+                target: "Abbandonare definitivamente i calcoli eseguiti a mano, riducendo i tempi di elaborazione da mesi a pochi secondi senza rischio di sviste."
+            },
+            {
+                date: "1950–1970",
+                title: "Informatica Moderna",
+                subtitle: "L'astrazione e la nascita del software",
+                sidebarImg: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=400&q=80",
+                sidebarLabel: "FORTRAN",
+                sidebarSubLabel: "COBOL",
+                media: [
+                    "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=400&q=80",
+                    "https://images.unsplash.com/photo-1484417894907-623942c8ea26?w=400&q=80"
+                ],
+                keywords: ["Linguaggi di alto livello", "Astrazione hardware", "Sistemi operativi primordiali", "Basi teoriche stabili", "Algoritmi applicati"],
+                target: "Rendere i computer accessibili e programmabili anche per non ingegneri hardware, traducendo la logica dei circuiti in codice scritto leggibile."
+            },
+            {
+                date: "1970–1980",
+                title: "Rivoluzione PC",
+                subtitle: "La miniaturizzazione dei semiconduttori",
+                sidebarImg: "https://images.unsplash.com/photo-1547082299-de196ea013d6?w=400&q=80",
+                sidebarLabel: "Apple II",
+                sidebarSubLabel: "IBM PC (1981)",
+                media: [
+                    "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=400&q=80",
+                    "https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=400&q=80"
+                ],
+                keywords: ["Microprocessori integrati", "Computer domestico", "Silicon Valley", "Componenti miniaturizzati", "Strumenti di lavoro personali"],
+                target: "La contrazione fisica dei componenti elettronici permette di creare strumenti di lavoro e calcolo dedicati al singolo individuo direttamente a casa o in ufficio."
+            },
+            {
+                date: "1980–1990",
+                title: "La Rete Globale",
+                subtitle: "Le prime infrastrutture di comunicazione",
+                sidebarImg: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&q=80",
+                sidebarLabel: "ARPANET",
+                sidebarSubLabel: "Nodi di rete",
+                media: [
+                    "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=400&q=80",
+                    "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=400&q=80"
+                ],
+                keywords: ["Architettura Internet", "Protocollo di rete", "Connessioni militari", "Reti universitarie", "Scambio rapido informazioni"],
+                target: "Collegare macchine distanti per condividere informazioni, documenti e dati strategici-scientifici in tempo reale tra istituzioni e centri di ricerca."
+            },
+            {
+                date: "1990–2000",
+                title: "World Wide Web",
+                subtitle: "La ragnatela digitale democratica",
+                sidebarImg: "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=400&q=80",
+                sidebarLabel: "Tim Berners-Lee",
+                sidebarSubLabel: "Browser Web",
+                media: [
+                    "https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=400&q=80",
+                    "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&q=80"
+                ],
+                keywords: ["Protocollo HTTP", "Linguaggio HTML", "Link ipertestuali", "Netscape / Internet Explorer", "Navigazione per tutti", "Primi siti internet"],
+                target: "Abbandonare l'interfaccia a riga di comando per creare un sistema visuale intuitivo, rendendo Internet accessibile all'intera popolazione mondiale."
+            },
+            {
+                date: "2000–2010",
+                title: "Digitalizzazione di Massa",
+                subtitle: "La convergenza mobile e social",
+                sidebarImg: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&q=80",
+                sidebarLabel: "Smartphone",
+                sidebarSubLabel: "Web 2.0 / Social",
+                media: [
+                    "https://images.unsplash.com/photo-1616469829581-73993eb86b02?w=400&q=80",
+                    "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=400&q=80"
+                ],
+                keywords: ["Social Network", "iPhone (2007)", "Connessione ubiqua", "Produzione attiva di contenuti", "Internet in tasca", "Trasformazione del lavoro"],
+                target: "Soddisfare la necessità umana di connessione perenne, interazione sociale istantanea e disponibilità di dati e servizi in qualsiasi luogo e momento."
+            }
+        ];
+
+        let currentIndex = 0;
+
+        function initDashboard() {
+            const topTimeline = document.querySelector('.top-timeline');
+            const rightMenu = document.getElementById('sidebarRightMenu');
+            
+            dataset.forEach((item, index) => {
+                const dot = document.createElement('div');
+                dot.className = `t-dot ${index === 0 ? 'active' : ''}`;
+                dot.id = `tdot-${index}`;
+                dot.innerHTML = `<span class="t-dot-label">${item.date.split('–')[0]}</span>`;
+                dot.onclick = () => jumpToEra(index);
+                topTimeline.appendChild(dot);
+
+                const row = document.createElement('div');
+                row.className = `chapter-row ${index === 0 ? 'active' : ''}`;
+                row.id = `chrow-${index}`;
+                row.innerHTML = `<span>${item.date}</span> ${item.title}`;
+                row.onclick = () => jumpToEra(index);
+                rightMenu.appendChild(row);
+            });
+
+            renderEra();
+        }
+
+        function renderEra() {
+            const data = dataset[currentIndex];
+            const panel = document.getElementById('centerPanel');
+            
+            panel.classList.add('loading');
+
+            setTimeout(() => {
+                document.getElementById('eraTitle').innerText = data.title;
+                document.getElementById('eraSubtitle').innerText = data.subtitle;
+                document.getElementById('eraDateBadge').innerText = data.date;
+                document.getElementById('eraTargetText').innerText = data.target;
+
+                const showcase = document.getElementById('mediaShowcase');
+                showcase.innerHTML = '';
+                data.media.forEach(src => {
+                    const card = document.createElement('div');
+                    card.className = 'media-card';
+                    card.innerHTML = `<img src="${src}" alt="Dettaglio">`;
+                    showcase.appendChild(card);
+                });
+
+                const kwContainer = document.getElementById('keywordsContainer');
+                kwContainer.innerHTML = '';
+                data.keywords.forEach(word => {
+                    const bubble = document.createElement('div');
+                    bubble.className = 'keyword-bubble';
+                    bubble.innerText = word;
+                    kwContainer.appendChild(bubble);
+                });
+
+                document.getElementById('sidebarImg').src = data.sidebarImg;
+                document.getElementById('sidebarLabel').innerText = data.sidebarLabel;
+                document.getElementById('sidebarSubLabel').innerText = data.sidebarSubLabel;
+
+                dataset.forEach((_, idx) => {
+                    const dot = document.getElementById(`tdot-${idx}`);
+                    const row = document.getElementById(`chrow-${idx}`);
+                    if (dot) dot.classList.toggle('active', idx === currentIndex);
+                    if (row) row.classList.toggle('active', idx === currentIndex);
+                });
+
+                const progressPercent = (currentIndex / (dataset.length - 1)) * 100;
+                document.getElementById('timelineProgress').style.width = `${progressPercent}%`;
+
+                document.getElementById('btnPrev').disabled = currentIndex === 0;
+                document.getElementById('btnNext').disabled = currentIndex === dataset.length - 1;
+
+                panel.classList.remove('loading');
+            }, 200);
+        }
+
+        function navigate(direction) {
+            currentIndex += direction;
+            if (currentIndex < 0) currentIndex = 0;
+            if (currentIndex >= dataset.length) currentIndex = dataset.length - 1;
+            renderEra();
+        }
+
+        function jumpToEra(index) {
+            currentIndex = index;
+            renderEra();
+        }
+
+        window.onload = initDashboard;
+    </script>
+</body>
+</html>
